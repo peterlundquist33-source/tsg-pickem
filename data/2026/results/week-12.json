@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 12,
- "fetched_at": "2026-11-29T00:27:30Z",
+ "fetched_at": "2026-11-29T08:37:01Z",
  "source": "cdn.espn.com/core/nfl/scoreboard",
  "tiebreaker_espn_id": "401873094",
  "games": [
@@ -139,14 +139,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.7214,
+   "home_win_prob": 0.713,
    "prob_source": "moneyline",
    "odds": {
     "details": "MIN -6.5",
     "spread_home": -6.5,
     "over_under": 41.5,
-    "moneyline_home": "-301",
-    "moneyline_away": "+245",
+    "moneyline_home": "-287",
+    "moneyline_away": "+235",
     "provider": "DraftKings"
    }
   },
@@ -199,14 +199,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.8135,
+   "home_win_prob": 0.8147,
    "prob_source": "moneyline",
    "odds": {
     "details": "CIN -9.5",
     "spread_home": -9.5,
-    "over_under": 48.5,
-    "moneyline_home": "-547",
-    "moneyline_away": "+416",
+    "over_under": 47.5,
+    "moneyline_home": "-553",
+    "moneyline_away": "+419",
     "provider": "DraftKings"
    }
   },
@@ -229,14 +229,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.3047,
+   "home_win_prob": 0.3168,
    "prob_source": "moneyline",
    "odds": {
-    "details": "NYG -5.5",
-    "spread_home": 5.5,
+    "details": "NYG -4.5",
+    "spread_home": 4.5,
     "over_under": 41.5,
-    "moneyline_home": "+216",
-    "moneyline_away": "-260",
+    "moneyline_home": "+204",
+    "moneyline_away": "-244",
     "provider": "DraftKings"
    }
   },
@@ -259,14 +259,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.3078,
+   "home_win_prob": 0.2927,
    "prob_source": "moneyline",
    "odds": {
-    "details": "NYJ -5.5",
-    "spread_home": 5.5,
-    "over_under": 39.5,
-    "moneyline_home": "+212",
-    "moneyline_away": "-258",
+    "details": "NYJ -6",
+    "spread_home": 6,
+    "over_under": 40.5,
+    "moneyline_home": "+228",
+    "moneyline_away": "-280",
     "provider": "DraftKings"
    }
   },
@@ -289,14 +289,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.8648,
+   "home_win_prob": 0.8627,
    "prob_source": "moneyline",
    "odds": {
-    "details": "JAX -14",
-    "spread_home": -14,
+    "details": "JAX -13.5",
+    "spread_home": -13.5,
     "over_under": 48.5,
-    "moneyline_home": "-910",
-    "moneyline_away": "+610",
+    "moneyline_home": "-880",
+    "moneyline_away": "+600",
     "provider": "DraftKings"
    }
   },
@@ -319,14 +319,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.4126,
+   "home_win_prob": 0.3903,
    "prob_source": "moneyline",
    "odds": {
     "details": "NE -3",
     "spread_home": 3,
     "over_under": 35.5,
-    "moneyline_home": "+133",
-    "moneyline_away": "-157",
+    "moneyline_home": "+146",
+    "moneyline_away": "-174",
     "provider": "DraftKings"
    }
   },
@@ -349,14 +349,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.4727,
+   "home_win_prob": 0.4705,
    "prob_source": "moneyline",
    "odds": {
     "details": "SEA -1.5",
     "spread_home": 1.5,
     "over_under": 41.5,
-    "moneyline_home": "+103",
-    "moneyline_away": "-122",
+    "moneyline_home": "+104",
+    "moneyline_away": "-123",
     "provider": "DraftKings"
    }
   },
@@ -379,14 +379,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.2543,
+   "home_win_prob": 0.2636,
    "prob_source": "moneyline",
    "odds": {
     "details": "WSH -6.5",
     "spread_home": 6.5,
     "over_under": 41.5,
-    "moneyline_home": "+278",
-    "moneyline_away": "-346",
+    "moneyline_home": "+265",
+    "moneyline_away": "-326",
     "provider": "DraftKings"
    }
   },
@@ -409,14 +409,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.7157,
+   "home_win_prob": 0.7114,
    "prob_source": "moneyline",
    "odds": {
     "details": "CLE -6",
     "spread_home": -6,
     "over_under": 38.5,
-    "moneyline_home": "-292",
-    "moneyline_away": "+238",
+    "moneyline_home": "-285",
+    "moneyline_away": "+233",
     "provider": "DraftKings"
    }
   },
@@ -439,14 +439,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.5944,
+   "home_win_prob": 0.5996,
    "prob_source": "moneyline",
    "odds": {
     "details": "TB -3",
     "spread_home": -3,
     "over_under": 43.5,
-    "moneyline_home": "-162",
-    "moneyline_away": "+137",
+    "moneyline_home": "-166",
+    "moneyline_away": "+140",
     "provider": "DraftKings"
    }
   }
