@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 12,
- "fetched_at": "2026-11-29T17:40:23Z",
+ "fetched_at": "2026-11-29T21:07:01Z",
  "source": "cdn.espn.com/core/nfl/scoreboard",
  "tiebreaker_espn_id": "401873094",
  "games": [
@@ -130,25 +130,18 @@
    "home_name": "Minnesota Vikings",
    "kickoff": "2026-11-29T18:00Z",
    "neutral_site": false,
-   "status": "pre",
-   "completed": false,
-   "detail": "Sun, November 29th at 1:00 PM EST",
-   "short_detail": "11/29 - 1:00 PM EST",
-   "period": 0,
+   "status": "post",
+   "completed": true,
+   "detail": "Final",
+   "short_detail": "Final",
+   "period": 4,
    "clock": "0:00",
-   "away_score": 0,
-   "home_score": 0,
-   "winner": null,
-   "home_win_prob": 0.73,
-   "prob_source": "moneyline",
-   "odds": {
-    "details": "MIN -6.5",
-    "spread_home": -6.5,
-    "over_under": 41.5,
-    "moneyline_home": "-316",
-    "moneyline_away": "+256",
-    "provider": "Draft Kings"
-   }
+   "away_score": 14,
+   "home_score": 28,
+   "winner": "MIN",
+   "home_win_prob": null,
+   "prob_source": null,
+   "odds": null
   },
   {
    "espn_id": "401873085",
@@ -160,25 +153,18 @@
    "home_name": "Houston Texans",
    "kickoff": "2026-11-29T18:00Z",
    "neutral_site": false,
-   "status": "pre",
+   "status": "in",
    "completed": false,
-   "detail": "Sun, November 29th at 1:00 PM EST",
-   "short_detail": "11/29 - 1:00 PM EST",
-   "period": 0,
-   "clock": "0:00",
-   "away_score": 0,
-   "home_score": 0,
+   "detail": "0:12 - 4th Quarter",
+   "short_detail": "0:12 - 4th",
+   "period": 4,
+   "clock": "0:12",
+   "away_score": 23,
+   "home_score": 23,
    "winner": null,
-   "home_win_prob": 0.7222,
-   "prob_source": "moneyline",
-   "odds": {
-    "details": "HOU -6.5",
-    "spread_home": -6.5,
-    "over_under": 47.5,
-    "moneyline_home": "-302",
-    "moneyline_away": "+246",
-    "provider": "Draft Kings"
-   }
+   "home_win_prob": 0.476,
+   "prob_source": "live",
+   "odds": null
   },
   {
    "espn_id": "401873087",
@@ -190,25 +176,18 @@
    "home_name": "Cincinnati Bengals",
    "kickoff": "2026-11-29T18:00Z",
    "neutral_site": false,
-   "status": "pre",
+   "status": "in",
    "completed": false,
-   "detail": "Sun, November 29th at 1:00 PM EST",
-   "short_detail": "11/29 - 1:00 PM EST",
-   "period": 0,
-   "clock": "0:00",
-   "away_score": 0,
-   "home_score": 0,
+   "detail": "0:45 - 4th Quarter",
+   "short_detail": "0:45 - 4th",
+   "period": 4,
+   "clock": "0:45",
+   "away_score": 9,
+   "home_score": 19,
    "winner": null,
-   "home_win_prob": 0.8033,
-   "prob_source": "moneyline",
-   "odds": {
-    "details": "CIN -9.5",
-    "spread_home": -9.5,
-    "over_under": 47.5,
-    "moneyline_home": "-507",
-    "moneyline_away": "+389",
-    "provider": "Draft Kings"
-   }
+   "home_win_prob": 0.999,
+   "prob_source": "live",
+   "odds": null
   },
   {
    "espn_id": "401873088",
@@ -220,25 +199,18 @@
    "home_name": "Indianapolis Colts",
    "kickoff": "2026-11-29T18:00Z",
    "neutral_site": false,
-   "status": "pre",
+   "status": "in",
    "completed": false,
-   "detail": "Sun, November 29th at 1:00 PM EST",
-   "short_detail": "11/29 - 1:00 PM EST",
-   "period": 0,
-   "clock": "0:00",
-   "away_score": 0,
-   "home_score": 0,
+   "detail": "2:00 - 4th Quarter",
+   "short_detail": "2:00 - 4th",
+   "period": 4,
+   "clock": "2:00",
+   "away_score": 34,
+   "home_score": 30,
    "winner": null,
-   "home_win_prob": 0.3281,
-   "prob_source": "moneyline",
-   "odds": {
-    "details": "NYG -4.5",
-    "spread_home": 4.5,
-    "over_under": 41.5,
-    "moneyline_home": "+193",
-    "moneyline_away": "-232",
-    "provider": "Draft Kings"
-   }
+   "home_win_prob": 0.0468,
+   "prob_source": "live",
+   "odds": null
   },
   {
    "espn_id": "401873089",
@@ -250,25 +222,18 @@
    "home_name": "Miami Dolphins",
    "kickoff": "2026-11-29T18:00Z",
    "neutral_site": false,
-   "status": "pre",
+   "status": "in",
    "completed": false,
-   "detail": "Sun, November 29th at 1:00 PM EST",
-   "short_detail": "11/29 - 1:00 PM EST",
-   "period": 0,
-   "clock": "0:00",
-   "away_score": 0,
-   "home_score": 0,
+   "detail": "6:10 - 4th Quarter",
+   "short_detail": "6:10 - 4th",
+   "period": 4,
+   "clock": "6:10",
+   "away_score": 23,
+   "home_score": 6,
    "winner": null,
-   "home_win_prob": 0.2766,
-   "prob_source": "moneyline",
-   "odds": {
-    "details": "NYJ -6.5",
-    "spread_home": 6.5,
-    "over_under": 39.5,
-    "moneyline_home": "+247",
-    "moneyline_away": "-306",
-    "provider": "Draft Kings"
-   }
+   "home_win_prob": 0.0015,
+   "prob_source": "live",
+   "odds": null
   },
   {
    "espn_id": "401873090",
@@ -280,25 +245,18 @@
    "home_name": "Jacksonville Jaguars",
    "kickoff": "2026-11-29T18:00Z",
    "neutral_site": false,
-   "status": "pre",
+   "status": "in",
    "completed": false,
-   "detail": "Sun, November 29th at 1:00 PM EST",
-   "short_detail": "11/29 - 1:00 PM EST",
-   "period": 0,
-   "clock": "0:00",
-   "away_score": 0,
-   "home_score": 0,
+   "detail": "0:39 - 4th Quarter",
+   "short_detail": "0:39 - 4th",
+   "period": 4,
+   "clock": "0:39",
+   "away_score": 20,
+   "home_score": 37,
    "winner": null,
-   "home_win_prob": 0.8735,
-   "prob_source": "moneyline",
-   "odds": {
-    "details": "JAX -13.5",
-    "spread_home": -13.5,
-    "over_under": 47.5,
-    "moneyline_home": "-990",
-    "moneyline_away": "+660",
-    "provider": "Draft Kings"
-   }
+   "home_win_prob": 0.999,
+   "prob_source": "live",
+   "odds": null
   },
   {
    "espn_id": "401873093",
@@ -327,7 +285,7 @@
     "over_under": 36.5,
     "moneyline_home": "+150",
     "moneyline_away": "-178",
-    "provider": "Draft Kings"
+    "provider": "DraftKings"
    }
   },
   {
@@ -349,15 +307,15 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.477,
+   "home_win_prob": 0.4856,
    "prob_source": "moneyline",
    "odds": {
     "details": "SEA -1.5",
     "spread_home": 1.5,
     "over_under": 40.5,
-    "moneyline_home": "+101",
-    "moneyline_away": "-120",
-    "provider": "Draft Kings"
+    "moneyline_home": "-102",
+    "moneyline_away": "-115",
+    "provider": "DraftKings"
    }
   },
   {
@@ -379,15 +337,15 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.2715,
+   "home_win_prob": 0.2731,
    "prob_source": "moneyline",
    "odds": {
-    "details": "WSH -6.5",
-    "spread_home": 6.5,
+    "details": "WSH -6",
+    "spread_home": 6,
     "over_under": 42.5,
-    "moneyline_home": "+254",
-    "moneyline_away": "-313",
-    "provider": "Draft Kings"
+    "moneyline_home": "+252",
+    "moneyline_away": "-310",
+    "provider": "DraftKings"
    }
   },
   {
@@ -409,15 +367,15 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.6889,
+   "home_win_prob": 0.688,
    "prob_source": "moneyline",
    "odds": {
     "details": "CLE -6",
     "spread_home": -6,
     "over_under": 37.5,
-    "moneyline_home": "-253",
-    "moneyline_away": "+209",
-    "provider": "Draft Kings"
+    "moneyline_home": "-252",
+    "moneyline_away": "+208",
+    "provider": "DraftKings"
    }
   },
   {
@@ -447,7 +405,7 @@
     "over_under": 43.5,
     "moneyline_home": "-170",
     "moneyline_away": "+143",
-    "provider": "Draft Kings"
+    "provider": "DraftKings"
    }
   }
  ]
