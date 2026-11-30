@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 12,
- "fetched_at": "2026-11-30T07:56:05Z",
+ "fetched_at": "2026-11-30T21:13:43Z",
  "source": "cdn.espn.com/core/nfl/scoreboard",
  "tiebreaker_espn_id": "401873094",
  "games": [
@@ -377,7 +377,7 @@
     "over_under": 43.5,
     "moneyline_home": "-186",
     "moneyline_away": "+156",
-    "provider": "Draft Kings"
+    "provider": "DraftKings"
    }
   }
  ]
