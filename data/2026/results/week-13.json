@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 13,
- "fetched_at": "2026-12-07T21:43:08Z",
+ "fetched_at": "2026-12-08T07:33:22Z",
  "source": "cdn.espn.com/core/nfl/scoreboard",
  "tiebreaker_espn_id": "401873108",
  "games": [
@@ -314,25 +314,18 @@
    "home_name": "Seattle Seahawks",
    "kickoff": "2026-12-08T01:15Z",
    "neutral_site": false,
-   "status": "pre",
-   "completed": false,
-   "detail": "Mon, December 7th at 8:15 PM EST",
-   "short_detail": "12/7 - 8:15 PM EST",
-   "period": 0,
+   "status": "post",
+   "completed": true,
+   "detail": "Final",
+   "short_detail": "Final",
+   "period": 4,
    "clock": "0:00",
-   "away_score": 0,
-   "home_score": 0,
-   "winner": null,
-   "home_win_prob": 0.7032,
-   "prob_source": "moneyline",
-   "odds": {
-    "details": "SEA -6",
-    "spread_home": -6,
-    "over_under": 51.5,
-    "moneyline_home": "-272",
-    "moneyline_away": "+224",
-    "provider": "DraftKings"
-   }
+   "away_score": 10,
+   "home_score": 36,
+   "winner": "SEA",
+   "home_win_prob": null,
+   "prob_source": null,
+   "odds": null
   }
  ]
 }
