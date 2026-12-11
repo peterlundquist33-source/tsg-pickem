@@ -11,6 +11,7 @@
   var SEASON_SIMS = 3000;              // race-to-last Monte Carlo
   var VIEW_KEY = "tsg.view";           // localStorage: last tab ("week" | "season")
   var SEASON_TTL = 60e3;               // re-read the committed season files at most this often
+  var UPSET_MAX_PCT = 0.40;            // a pick is flagged "upset" at 40% of the pool or less
 
   var $ = function (id) { return document.getElementById(id); };
   var state = {
@@ -391,8 +392,13 @@
         if (!c || !c.pick) return '<td><span class="cell pending">–</span></td>';
         // --c drives the heat shading: 0 at the throwaway pick, 1 at the lock.
         var heat = nGames > 1 ? Math.max(0, (c.pts - 1) / (nGames - 1)) : 1;
-        return '<td><span class="cell ' + c.state + '" style="--c:' + heat.toFixed(3) +
-          '" title="' + esc(c.pick) + " · " + c.pts + " points · " + esc(c.state) + '">' +
+        // Upset flag: the side they picked drew 40% or less of the pool.
+        var side = c.pick === g.away ? g.pool.away : c.pick === g.home ? g.pool.home : null;
+        var sidePct = side ? side.pct : null;
+        var isUpset = sidePct != null && sidePct <= UPSET_MAX_PCT;
+        return '<td><span class="cell ' + c.state + (isUpset ? " upset" : "") + '" style="--c:' + heat.toFixed(3) +
+          '" title="' + esc(c.pick) + " · " + c.pts + " points · " + esc(c.state) +
+          (isUpset ? " · upset pick (" + Math.round(sidePct * 100) + "% of pool)" : "") + '">' +
           esc(c.pick) + ' <span class="p">' + c.pts + "</span></span></td>";
       }).join("");
       return "<tr><td><span class='g-line'>" + esc(g.away) + " @ " + esc(g.home) + "</span><span class='g-sub" + (g.status === "in" ? " live" : "") + "'>" + esc(sub) + "</span></td>" + cells + "</tr>";

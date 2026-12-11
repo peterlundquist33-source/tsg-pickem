@@ -24,6 +24,7 @@
   --neg: #f0626c;  --neg-tint: rgba(240, 98, 108, 0.16);
   --warn: #f5b74a; --warn-tint: rgba(245, 183, 74, 0.14);
   --gold: #f5c451;
+  --upset: #b98af0;
 
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -194,6 +195,14 @@ table.grid .g-sub.live { color: var(--pos); }
 .cell.trailing { border-color: rgba(240,98,108,.5); color: var(--neg); border-style: dashed; }
 .cell.even     { border-color: var(--line-2); border-style: dashed; }
 .cell.pending  { color: var(--text-2); }
+/* Upset pick: 40% or less of the pool took this side. Layers a distinct
+   outline + corner mark over the win/loss/pending color so that meaning
+   isn't lost, instead of replacing it. */
+.cell.upset { outline: 2px solid var(--upset); outline-offset: 1px; }
+.cell.upset::before {
+  content: "\26A1"; position: absolute; top: -8px; right: -6px; z-index: 1;
+  font-size: 10px; line-height: 1; color: var(--upset);
+}
 table.grid tfoot td { background: var(--surface-2); font-weight: 600; border-top: 1px solid var(--line-2); }
 table.grid tfoot td:first-child { background: var(--surface-2); color: var(--text-2); font-weight: 500; }
 table.grid tfoot .hot { color: var(--accent); }
