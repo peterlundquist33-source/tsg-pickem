@@ -114,7 +114,7 @@ select:hover, .btn:hover { border-color: var(--accent-line); }
 .tabs button + button { border-left: 1px solid var(--line-2); }
 .tabs button:hover { color: var(--text); }
 .tabs button[aria-selected="true"] { background: var(--accent-tint); color: var(--accent); font-weight: 600; }
-body.view-season .week-ctl { display: none; }
+body.view-season .week-ctl, body.view-stats .week-ctl { display: none; }
 .note { font-size: var(--fs-12); color: var(--text-3); max-width: 78ch; margin: -4px 0 var(--s-3); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .status-bar {
@@ -249,6 +249,85 @@ table.race-table tr.last.six td.name { color: var(--neg); font-weight: 600; }
 .mini-bar.neg i { background: var(--neg); }
 table.standings tr.pool-last td:first-child { color: var(--neg); font-weight: 700; }
 
+/* ---------- The Crew: stats tab ---------- */
+/* Person selector: the same segmented language as the view tabs, wider because
+   it carries eight names instead of three. */
+.who {
+  display: flex; flex-wrap: wrap; gap: var(--s-1); margin-bottom: var(--s-3);
+  background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r);
+  padding: var(--s-1);
+}
+.who button {
+  flex: 1 1 auto; background: transparent; border: 1px solid transparent; border-radius: var(--r-sm);
+  padding: 6px 10px; font-size: var(--fs-13); font-weight: 500; color: var(--text-2); white-space: nowrap;
+  transition: background .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
+}
+.who button:hover:not([disabled]) { color: var(--text); border-color: var(--line-2); }
+.who button[aria-selected="true"] { background: var(--accent-tint); border-color: var(--accent-line); color: var(--accent); font-weight: 600; }
+.who button.me::after { content: " ★"; font-size: var(--fs-11); color: var(--gold); }
+.who button[disabled] { color: var(--text-3); text-decoration: line-through; cursor: default; }
+
+/* Archetype headline — the one thing on the page meant to be read, not scanned. */
+.arch {
+  margin-bottom: var(--s-3); overflow: hidden; position: relative;
+  background: linear-gradient(135deg, var(--accent-tint), var(--surface) 55%);
+  border-color: var(--accent-line);
+}
+.arch-body { padding: var(--s-4); }
+.arch-body h3 { font-size: var(--fs-28); letter-spacing: -0.025em; margin: var(--s-1) 0 var(--s-2); }
+.arch-blurb { font-size: var(--fs-14); color: var(--text-2); max-width: 64ch; }
+.arch-why {
+  margin-top: var(--s-3); padding-top: var(--s-3); border-top: var(--hair);
+  font-size: var(--fs-13); color: var(--text); max-width: 78ch;
+}
+.arch-why-lbl {
+  display: inline-block; font-size: var(--fs-11); font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--accent); margin-right: var(--s-2);
+}
+
+/* Stat cards: one measure per row, value right-aligned, Crew rank after it. */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--s-2); }
+.scard { padding: var(--s-3); min-width: 0; }
+.scard.wide { grid-column: 1 / -1; }
+.scard h4 {
+  font-size: var(--fs-11); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: var(--s-2);
+}
+.scard h5 { font-size: var(--fs-11); font-weight: 600; color: var(--text-3); margin-bottom: var(--s-1); }
+.srow {
+  display: grid; grid-template-columns: 1fr auto auto; gap: var(--s-2); align-items: baseline;
+  padding: 5px 0; border-top: var(--hair); font-size: var(--fs-13); color: var(--text-2);
+}
+.scard h4 + .srow, .team-cols + .srow { border-top: 0; }
+.srow > b { color: var(--text); font-weight: 600; text-align: right; }
+.srow > b small { font-weight: 500; font-size: var(--fs-11); color: var(--text-3); margin-left: 5px; }
+.srow .note-cell { font-style: normal; font-size: var(--fs-11); color: var(--text-3); min-width: 54px; text-align: right; }
+.srow .rk { white-space: nowrap; }
+.scard-foot {
+  margin-top: var(--s-2); padding-top: var(--s-2); border-top: var(--hair);
+  font-size: var(--fs-11); color: var(--text-3); line-height: 1.45;
+}
+.scard-foot b { color: var(--text-2); }
+.team-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin-bottom: var(--s-2); }
+table.mini { width: 100%; border-collapse: collapse; font-size: var(--fs-12); }
+table.mini th {
+  font-size: var(--fs-11); font-weight: 600; color: var(--text-3); text-align: left;
+  padding: 2px 4px; border-bottom: var(--hair);
+}
+table.mini th.num, table.mini td.num { text-align: right; }
+table.mini td { padding: 3px 4px; border-bottom: 1px solid rgba(38,45,55,.5); white-space: nowrap; }
+table.mini tr:last-child td { border-bottom: 0; }
+
+/* Crew board: the columns every archetype is awarded from. */
+table.board { font-size: var(--fs-12); }
+table.board td, table.board th { padding: 6px 7px; }
+table.board tbody tr { cursor: pointer; }
+table.board tbody tr:hover td { background: var(--surface-2); }
+table.board tr.sel td { background: var(--accent-tint); }
+table.board tr.sel td.name { color: var(--accent); font-weight: 700; }
+table.board td.arch-cell { color: var(--text-2); font-weight: 500; white-space: nowrap; }
+table.board tr.sel td.arch-cell { color: var(--text); }
+
 /* ---------- game strip ---------- */
 .games {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--s-2);
@@ -334,6 +413,13 @@ table.standings tr.hidden { display: none; }
   .game .tm .nm { display: none; }
   table.standings th, table.standings td { padding: 6px 6px; }
   .mini-bar { display: none; }
+  /* eight names won't sit on one phone row; two rows of four reads better */
+  .who button { flex: 1 1 22%; padding: 6px 4px; font-size: var(--fs-12); }
+  .arch-body { padding: var(--s-3); }
+  .arch-body h3 { font-size: var(--fs-22); }
+  .stat-grid { grid-template-columns: 1fr; }
+  .srow { font-size: var(--fs-12); }
+  table.board td, table.board th { padding: 5px 5px; }
 }
 @media (max-width: 400px) {
   .games { grid-template-columns: 1fr; }

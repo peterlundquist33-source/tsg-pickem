@@ -9,9 +9,11 @@
   var ME = "Peter Lundquist";
   var SIMS = 5000;
   var SEASON_SIMS = 3000;              // race-to-last Monte Carlo
-  var VIEW_KEY = "tsg.view";           // localStorage: last tab ("week" | "season")
+  var VIEWS = ["week", "season", "stats"];
+  var VIEW_KEY = "tsg.view";           // localStorage: last tab
+  var WHO_KEY = "tsg.statsWho";        // localStorage: last Crew member on the Stats tab
   var SEASON_TTL = 60e3;               // re-read the committed season files at most this often
-  var UPSET_MAX_PCT = 0.40;            // a pick is flagged "upset" at 40% of the pool or less
+  var UPSET_MAX_PCT = Pool.UPSET_MAX_PCT;  // 40% of the pool or less; shared with the stats maths
 
   var $ = function (id) { return document.getElementById(id); };
   var state = {
@@ -22,7 +24,8 @@
     timer: null, loading: false,
     view: "week",
     seasonDocs: null, seasonModel: null, seasonSim: null, seasonLoading: false,
-    seasonSort: { key: "rank", dir: 1 }
+    seasonSort: { key: "rank", dir: 1 },
+    crewStats: null, statsWho: ME, boardSort: { key: "hit_rate", dir: -1 }
   };
 
   // ---------- utils ----------
@@ -115,16 +118,31 @@
     return state.seasonLoading;
   }
 
-  function computeSeason() {
-    var docs = state.seasonDocs; if (!docs) return;
-    var models = docs.weeks.map(function (d) {
+  // One weekly model per ingested week, freshest results first.
+  function seasonModels() {
+    var docs = state.seasonDocs; if (!docs) return null;
+    return docs.weeks.map(function (d) {
       // the week open in the Week tab already has the freshest (live ESPN) results
       if (state.model && docs.season === state.season && d.week === state.week) return state.model;
       return Pool.buildWeek(d.weekDoc, d.resultsDoc);
     });
+  }
+
+  function computeSeason() {
+    var models = seasonModels(); if (!models) return;
     state.seasonModel = Pool.buildSeason(models);
     state.seasonSim = Pool.simulateSeason(state.seasonModel, models, { sims: SEASON_SIMS, seed: 20260919, group: SIX });
+    computeCrewStats(models);
     if (state.view === "season") renderSeason();
+  }
+
+  // Same weekly models, folded per person instead of per week. Recomputed on
+  // every pass, so the Stats tab moves with the live week and with each ingest.
+  function computeCrewStats(models) {
+    if (!models) return;
+    state.crewStats = Pool.buildCrewStats(models, SIX);
+    Pool.assignArchetypes(state.crewStats);
+    if (state.view === "stats") renderStats();
   }
 
   function seasonSimFor(name) {
@@ -132,27 +150,31 @@
     return s || { last: null, last_group: null, exp_total: null };
   }
 
+  // Three panels, one visible. Season and Stats both run off the whole season's
+  // files, so they share the load; only the Week tab needs the week dropdown.
   function setView(view) {
-    state.view = view === "season" ? "season" : "week";
+    state.view = VIEWS.indexOf(view) >= 0 ? view : "week";
     try { localStorage.setItem(VIEW_KEY, state.view); } catch (e) { /* private mode */ }
-    var season = state.view === "season";
-    document.body.classList.toggle("view-season", season);
-    $("view-week").hidden = season;
-    $("view-season").hidden = !season;
-    $("tab-week").setAttribute("aria-selected", season ? "false" : "true");
-    $("tab-season").setAttribute("aria-selected", season ? "true" : "false");
+    VIEWS.forEach(function (v) {
+      document.body.classList.toggle("view-" + v, state.view === v);
+      $("view-" + v).hidden = state.view !== v;
+      $("tab-" + v).setAttribute("aria-selected", state.view === v ? "true" : "false");
+    });
     renderHeader();
-    if (season) {
-      $("find-season").value = state.filter;
-      var yr = state.season || (state.index && state.index.latest && state.index.latest.season);
-      if (!yr) return;
-      if (state.seasonModel && state.seasonModel.season === yr) renderSeason();
-      else setStatus("Loading season " + yr + "…", null);
-      loadSeason(yr).then(computeSeason).catch(function (e) { setStatus("Could not load season " + yr + ": " + e.message, "error"); });
-    } else {
+
+    if (state.view === "week") {
       $("find").value = state.filter;
       if (state.model) renderAll();
+      return;
     }
+    if (state.view === "season") $("find-season").value = state.filter;
+    var yr = state.season || (state.index && state.index.latest && state.index.latest.season);
+    if (!yr) return;
+    var have = state.view === "season" ? state.seasonModel && state.seasonModel.season === yr
+      : state.crewStats && state.crewStats.season === yr;
+    if (have) { if (state.view === "season") renderSeason(); else renderStats(); }
+    else setStatus("Loading season " + yr + "…", null);
+    loadSeason(yr).then(computeSeason).catch(function (e) { setStatus("Could not load season " + yr + ": " + e.message, "error"); });
   }
 
   function loadWeek(season, week) {
@@ -221,6 +243,9 @@
       var yr = (state.seasonModel && state.seasonModel.season) || state.season || "";
       $("title").textContent = "Season " + yr;
       document.title = "TSG Pool — Season " + yr;
+    } else if (state.view === "stats") {
+      $("title").textContent = "The Crew — Stats";
+      document.title = "TSG Pool — Crew Stats";
     } else if (state.model) {
       $("title").textContent = "Week " + state.model.week + " · " + state.model.season;
       document.title = "TSG Pool — Week " + state.model.week;
@@ -228,7 +253,7 @@
   }
 
   function renderStatus() {
-    if (state.view === "season") { renderSeasonStatus(); return; }
+    if (state.view === "season" || state.view === "stats") { renderSeasonStatus(); return; }
     var m = state.model; if (!m) return;
     var parts = [];
     var live = m.n_live > 0;
@@ -721,6 +746,247 @@
     });
   }
 
+  // ---------- render: the Crew's stats ----------
+  // One Crew member at a time: their archetype (earned from whichever measure
+  // puts them furthest outside the rest of the Crew) and then the numbers it
+  // came from, with the whole pool alongside wherever a rate needs context.
+
+  function statsFor(name) {
+    var s = state.crewStats; if (!s) return null;
+    var k = norm(name);
+    for (var i = 0; i < s.list.length; i++) if (norm(s.list[i].name) === k) return s.list[i];
+    return null;
+  }
+  // "3rd of 8", or a dash when there is nothing to rank
+  function rankNote(r, n, what) {
+    return r == null ? '<span class="dim">–</span>' : '<span class="rk" title="' + esc(what || "") + '">' + ordinal(r) + " of " + n + "</span>";
+  }
+  function srow(label, value, note, title) {
+    return '<div class="srow"' + (title ? ' title="' + esc(title) + '"' : "") + ">" +
+      "<span>" + esc(label) + "</span><b>" + value + "</b>" + (note ? '<em class="note-cell">' + note + "</em>" : "") + "</div>";
+  }
+  function scard(title, rows, foot) {
+    return '<div class="card scard"><h4>' + esc(title) + "</h4>" + rows.join("") +
+      (foot ? '<p class="scard-foot">' + foot + "</p>" : "") + "</div>";
+  }
+  function teamRows(list) {
+    if (!list.length) return '<tr><td colspan="3" class="dim">none yet</td></tr>';
+    return list.map(function (t) {
+      return "<tr><td>" + esc(t.team) + '</td><td class="num">' + t.picks + '</td><td class="num">' + esc(t.record) +
+        (t.picks > t.decided ? ' <span class="dim" title="' + (t.picks - t.decided) + ' pick(s) not finished">·</span>' : "") + "</td></tr>";
+    }).join("");
+  }
+  function miniTable(head, rows) {
+    return '<table class="mini"><thead><tr>' + head + "</tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  function renderStats() {
+    var cs = state.crewStats;
+    if (!cs) { $("stats-sub").textContent = "Loading…"; return; }
+    renderSeasonStatus();
+
+    var open = cs.in_progress.length;
+    $("stats-sub").textContent = cs.weeks.length + " week" + (cs.weeks.length === 1 ? "" : "s") + " ingested · " +
+      cs.final_weeks.length + " final" + (open ? " · week " + cs.in_progress.join(", ") + " in progress" : "") +
+      (cs.missing.length ? " · not in any sheet: " + cs.missing.join(", ") : "");
+
+    // person selector
+    if (!statsFor(state.statsWho)) state.statsWho = SIX[0];
+    $("stats-who").innerHTML = SIX.map(function (n) {
+      var s = statsFor(n), on = norm(n) === norm(state.statsWho);
+      return '<button role="tab" data-who="' + esc(n) + '" aria-selected="' + (on ? "true" : "false") + '"' +
+        (isMe(n) ? ' class="me"' : "") + (s ? "" : " disabled") + ' title="' + esc(n) + '">' +
+        esc(firstName(n)) + "</button>";
+    }).join("");
+    Array.prototype.forEach.call($("stats-who").querySelectorAll("[data-who]"), function (b) {
+      b.addEventListener("click", function () {
+        state.statsWho = b.getAttribute("data-who");
+        try { localStorage.setItem(WHO_KEY, state.statsWho); } catch (e) { /* private mode */ }
+        renderStats();
+      });
+    });
+
+    var s = statsFor(state.statsWho);
+    if (!s || !s.weeks_played) {
+      $("stats-arch").innerHTML = '<div class="arch-body"><h3>' + esc(state.statsWho) + "</h3>" +
+        '<p class="dim">No picks ingested for this season yet.</p></div>';
+      $("stats-body").innerHTML = "";
+      renderBoard();
+      return;
+    }
+
+    var a = s.archetype || { title: "–", blurb: "", detail: "" };
+    $("stats-arch").innerHTML =
+      '<div class="arch-body">' +
+      '<span class="eyebrow">' + esc(s.name) + " · archetype</span>" +
+      "<h3>" + esc(a.title) + "</h3>" +
+      '<p class="arch-blurb">' + esc(a.blurb) + "</p>" +
+      (a.detail ? '<p class="arch-why"><span class="arch-why-lbl">Why</span> ' + esc(a.detail) + "</p>" : "") +
+      "</div>";
+
+    var pool = cs.pool || {};
+    var n = cs.n;
+    var vs = function (mine, theirs) {
+      if (mine == null || theirs == null) return "";
+      var d = (mine - theirs) * 100;
+      return '<span class="' + (d >= 0 ? "pos" : "neg") + '">' + (d >= 0 ? "+" : "") + d.toFixed(1) + "</span>";
+    };
+
+    var cards = [];
+
+    cards.push(scard("Picking", [
+      srow("Record", s.correct + "–" + (s.wrong - s.ties) + (s.ties ? "–" + s.ties : ""),
+        rankNote(s.hit_rank, n, "pick accuracy, best first"), "Settled picks only. A tie counts as a miss."),
+      srow("Hit rate", pct(s.hit_rate, 1), vs(s.hit_rate, pool.hit_rate) + ' <span class="dim">vs pool</span>',
+        "The whole pool hits " + pct(pool.hit_rate, 1)),
+      srow("Picks made", s.picks + '<small>/' + s.decided + " settled</small>", "", "Every pick on every sheet, finished or not"),
+      srow("Current streak", s.streak
+        ? '<span class="' + (s.streak.kind === "W" ? "pos" : "neg") + '">' + s.streak.label + "</span>"
+        : '<span class="dim">–</span>', "", "Consecutive hits or misses in kickoff order, across weeks"),
+      srow("Weeks", s.weeks_played + " of " + cs.weeks.length +
+        (s.weeks_final < s.weeks_played ? '<small>· ' + s.weeks_final + " final</small>" : ""), "",
+        "Weeks with a sheet submitted, out of the weeks ingested")
+    ], "Pool-wide hit rate: <b>" + pct(pool.hit_rate, 1) + "</b> over " + pool.decided.toLocaleString() + " settled picks."));
+
+    cards.push(scard("Confidence", [
+      srow("Locks", s.locks.hit + "/" + s.locks.n + '<small>' + pct(s.locks.rate, 0) + "</small>",
+        rankNote(s.lock_rank, n, "lock accuracy, best first"), "Their top-confidence pick each week (the full slate's point value)"),
+      srow("Throwaways", s.dogs.hit + "/" + s.dogs.n + '<small>' + pct(s.dogs.rate, 0) + "</small>",
+        rankNote(s.dog_rank, n, "1-point accuracy, best first"), "Their 1-point pick each week"),
+      srow("Lock − throwaway", s.lock_dog_gap == null ? '<span class="dim">–</span>'
+        : (s.lock_dog_gap * 100).toFixed(1) + '<small>pts</small>',
+        rankNote(s.lock_dog_rank, n, "widest gap first"),
+        "How much the confidence ranking is actually telling you. A big gap means the big numbers are on the right games."),
+      srow("MNF tiebreaker", s.mnf.avg_diff == null ? '<span class="dim">–</span>'
+        : "±" + s.mnf.avg_diff.toFixed(1) + '<small>avg over ' + s.mnf.n + "</small>",
+        rankNote(s.mnf_rank, n, "closest first"), "Average miss on the Monday-night total"),
+      srow("Closest MNF", s.mnf.best == null ? '<span class="dim">–</span>' : "±" + s.mnf.best, "")
+    ]));
+
+    cards.push(scard("Against the pool", [
+      srow("Pool share", pct(s.consensus, 1), rankNote(s.contrarian_rank, n, "lowest share first — most contrarian"),
+        "Average share of the pool that was on the same side. Lower = goes their own way."),
+      srow("Upsets taken", s.upset.taken + '<small>' + pct(s.upset.share, 1) + " of picks</small>",
+        rankNote(s.upset_share_rank, n, "most upset picks first"),
+        "Picks where " + pct(cs.upset_max_pct, 0) + " or less of the pool was on their side"),
+      srow("Upsets won", s.upset.n ? s.upset.hit + "/" + s.upset.n + '<small>' + pct(s.upset.rate, 0) + "</small>" : '<span class="dim">–</span>',
+        vs(s.upset.rate, pool.upset.rate) + ' <span class="dim">vs pool</span>',
+        "The pool converts upset picks at " + pct(pool.upset.rate, 1)),
+      srow("Home team", s.home.n + '<small>' + pct(s.home.pct, 1) + "</small>",
+        rankNote(s.home_rank, n, "most home picks first"), ""),
+      srow("Road team", s.away.n + '<small>' + pct(s.away.pct, 1) + "</small>", "")
+    ], "The pool as a whole sits on <b>" + pct(pool.consensus, 1) + "</b> average share and cashes upsets at <b>" +
+      pct(pool.upset.rate, 1) + "</b>."));
+
+    cards.push(scard("Week to week", [
+      srow("Best week", s.best_final == null ? '<span class="dim">–</span>'
+        : s.best_final + '<small>W' + s.best_final_week + "</small>", rankNote(s.best_rank, n, "highest first")),
+      srow("Worst week", s.worst_final == null ? '<span class="dim">–</span>'
+        : s.worst_final + '<small>W' + s.worst_final_week + "</small>", rankNote(s.worst_rank, n, "highest first")),
+      srow("Spread", s.spread_final == null ? '<span class="dim">–</span>' : s.spread_final + '<small>pts</small>',
+        rankNote(s.spread_rank, n, "widest first"), "Best minus worst, finished weeks only"),
+      srow("Points", s.total + '<small>· ' + s.weeks_final + " final weeks</small>", rankNote(s.points_rank, n, "most first"),
+        "Finished weeks only, so this sits below the Season tab's total while a week is in progress"),
+      srow("Per week", s.weeks_final ? (s.total / s.weeks_final).toFixed(1) : '<span class="dim">–</span>', "")
+    ], open ? "Week " + cs.in_progress.join(", ") + " is still being played, so it is left out of best, worst and spread." : ""));
+
+    var mostPicked = s.most_picked.slice(0, 6);
+    cards.push('<div class="card scard wide"><h4>Teams</h4>' +
+      '<div class="team-cols">' +
+      "<div><h5>Leans on</h5>" + miniTable('<th>Team</th><th class="num">Picks</th><th class="num">W-L</th>', teamRows(mostPicked)) + "</div>" +
+      "<div><h5>Barely touches</h5>" + miniTable('<th>Team</th><th class="num">Picks</th><th class="num">W-L</th>', teamRows(s.least_picked.slice(0, 5))) + "</div>" +
+      "</div>" +
+      '<div class="srow"><span>Best with</span><b>' + (s.best_team ? esc(s.best_team.team) + '<small>' + esc(s.best_team.record) + " in " + s.best_team.picks + "</small>" : '<span class="dim">–</span>') + "</b></div>" +
+      '<div class="srow"><span>Worst with</span><b>' + (s.worst_team ? esc(s.worst_team.team) + '<small>' + esc(s.worst_team.record) + " in " + s.worst_team.picks + "</small>" : '<span class="dim">–</span>') + "</b></div>" +
+      '<div class="srow"><span>Never lost with</span><b>' + (s.loss_free.length
+        ? s.loss_free.map(function (t) { return esc(t.team) + ' <small>' + esc(t.record) + "</small>"; }).join(", ")
+        : '<span class="dim">–</span>') + "</b></div>" +
+      '<div class="srow"><span>Teams picked</span><b>' + s.n_teams + "</b></div>" +
+      '<p class="scard-foot">Records count finished games only; a <span class="dim">·</span> means a pick on that team is still open.</p>' +
+      "</div>");
+
+    $("stats-body").innerHTML = cards.join("");
+    renderBoard();
+  }
+
+  // Every measure an archetype can be awarded from, for all eight at once.
+  var BOARD_COLS = [
+    { key: "name", label: "Name", num: false },
+    { key: "arch", label: "Archetype", num: false },
+    { key: "hit_rate", label: "Hit", num: true, title: "Share of settled picks that won", fmt: function (s) { return pct(s.hit_rate, 1); } },
+    { key: "consensus", label: "Pool share", num: true, title: "Average share of the pool on their side — low is contrarian", fmt: function (s) { return pct(s.consensus, 1); } },
+    { key: "lock", label: "Locks", num: true, title: "Top-confidence pick accuracy", fmt: function (s) { return s.locks.n ? s.locks.hit + "/" + s.locks.n : "–"; }, get: function (s) { return s.locks.rate; } },
+    { key: "dog", label: "Dogs", num: true, title: "1-point throwaway accuracy", fmt: function (s) { return s.dogs.n ? s.dogs.hit + "/" + s.dogs.n : "–"; }, get: function (s) { return s.dogs.rate; } },
+    { key: "upvol", label: "Upsets", num: true, title: "Upset picks taken, and share of all their picks", fmt: function (s) { return s.upset.taken + " (" + pct(s.upset.share, 0) + ")"; }, get: function (s) { return s.upset.share; } },
+    { key: "uphit", label: "Upset %", num: true, title: "Share of finished upset picks that won", fmt: function (s) { return pct(s.upset.rate, 0); }, get: function (s) { return s.upset.rate; } },
+    { key: "home", label: "Home", num: true, title: "Share of picks on the home team", fmt: function (s) { return pct(s.home.pct, 1); }, get: function (s) { return s.home.pct; } },
+    { key: "mnf", label: "MNF ±", num: true, title: "Average miss on the Monday-night total — low is good", fmt: function (s) { return s.mnf.avg_diff == null ? "–" : s.mnf.avg_diff.toFixed(1); }, get: function (s) { return s.mnf.avg_diff; } },
+    { key: "best_final", label: "Best", num: true, title: "Best finished week", fmt: function (s) { return s.best_final == null ? "–" : s.best_final; } },
+    { key: "worst_final", label: "Worst", num: true, title: "Worst finished week", fmt: function (s) { return s.worst_final == null ? "–" : s.worst_final; } },
+    { key: "spread_final", label: "Spread", num: true, title: "Best minus worst, finished weeks", fmt: function (s) { return s.spread_final == null ? "–" : s.spread_final; } },
+    { key: "total", label: "Pts", num: true, title: "Points over finished weeks", fmt: function (s) { return s.total; } },
+    { key: "streak", label: "Streak", num: true, title: "Live run of hits or misses", fmt: function (s) { return s.streak ? '<span class="' + (s.streak.kind === "W" ? "pos" : "neg") + '">' + s.streak.label + "</span>" : "–"; }, get: function (s) { return s.streak ? (s.streak.kind === "W" ? s.streak.len : -s.streak.len) : null; } }
+  ];
+
+  function renderBoard() {
+    var cs = state.crewStats; if (!cs) return;
+    var rows = cs.list.filter(function (s) { return s.weeks_played > 0; });
+    var sk = state.boardSort.key, dir = state.boardSort.dir;
+    var col = BOARD_COLS.filter(function (c) { return c.key === sk; })[0] || BOARD_COLS[2];
+    var val = function (s) {
+      if (col.key === "name") return s.name;
+      if (col.key === "arch") return s.archetype ? s.archetype.title : "";
+      return col.get ? col.get(s) : s[col.key];
+    };
+    rows = rows.slice().sort(function (a, b) {
+      var av = val(a), bv = val(b);
+      if (av == null && bv == null) return a.name.localeCompare(b.name);
+      if (av == null) return 1; if (bv == null) return -1;
+      if (typeof av === "string") return dir * av.localeCompare(bv);
+      if (av !== bv) return dir * (av - bv);
+      return a.name.localeCompare(b.name);
+    });
+
+    var head = "<thead><tr>" + BOARD_COLS.map(function (c) {
+      var sort = c.key === sk ? (dir === 1 ? "ascending" : "descending") : "none";
+      return '<th data-key="' + c.key + '"' + (c.num ? ' class="num"' : "") + ' aria-sort="' + sort + '"' +
+        (c.title ? ' title="' + esc(c.title) + '"' : "") + ">" + esc(c.label) + "</th>";
+    }).join("") + "</tr></thead>";
+
+    var body = "<tbody>" + rows.map(function (s) {
+      var cls = ["six"];
+      if (isMe(s.name)) cls.push("me");
+      if (norm(s.name) === norm(state.statsWho)) cls.push("sel");
+      return '<tr class="' + cls.join(" ") + '" data-who="' + esc(s.name) + '">' + BOARD_COLS.map(function (c) {
+        if (c.key === "name") return '<td class="name">' + esc(firstName(s.name)) + "</td>";
+        if (c.key === "arch") return '<td class="arch-cell">' + esc(s.archetype ? s.archetype.title : "–") + "</td>";
+        return '<td class="num">' + c.fmt(s) + "</td>";
+      }).join("") + "</tr>";
+    }).join("") + "</tbody>";
+
+    $("stats-board").innerHTML = head + body;
+    $("stats-board-sub").textContent = rows.length + " of " + SIX.length + " in the sheets · " +
+      cs.final_weeks.length + " finished week" + (cs.final_weeks.length === 1 ? "" : "s");
+
+    Array.prototype.forEach.call($("stats-board").querySelectorAll("th"), function (th) {
+      th.addEventListener("click", function () {
+        var key = th.getAttribute("data-key");
+        var def = (key === "name" || key === "arch" || key === "consensus" || key === "mnf" || key === "worst_final") ? 1 : -1;
+        if (state.boardSort.key === key) state.boardSort.dir = -state.boardSort.dir;
+        else state.boardSort = { key: key, dir: def };
+        renderBoard();
+      });
+    });
+    // tapping a row is the same as tapping that person's chip
+    Array.prototype.forEach.call($("stats-board").querySelectorAll("tr[data-who]"), function (tr) {
+      tr.addEventListener("click", function () {
+        state.statsWho = tr.getAttribute("data-who");
+        try { localStorage.setItem(WHO_KEY, state.statsWho); } catch (e) { /* private mode */ }
+        renderStats();
+      });
+    });
+  }
+
   // ---------- boot ----------
   function populateWeeks() {
     var idx = state.index, sel = $("week");
@@ -748,13 +1014,14 @@
       if (!ok) { season = idx.latest.season; week = idx.latest.week; }
       $("week").value = season + ":" + week;
       var p = loadWeek(season, week);
-      if (state.view === "season") p.then(function () { setView("season"); });
+      if (state.view !== "week") p.then(function () { setView(state.view); });
     }).catch(function (e) { setStatus("Could not load data/index.json: " + e.message, "error"); });
 
-    // last tab wins; the Week view is the default
-    var saved = null;
-    try { saved = localStorage.getItem(VIEW_KEY); } catch (e) { /* private mode */ }
-    if (saved === "season") setView("season");
+    // last tab and last Crew member win; the Week view is the default
+    var saved = null, savedWho = null;
+    try { saved = localStorage.getItem(VIEW_KEY); savedWho = localStorage.getItem(WHO_KEY); } catch (e) { /* private mode */ }
+    if (savedWho && isSix(savedWho)) state.statsWho = savedWho;
+    if (saved === "season" || saved === "stats") setView(saved);
     Array.prototype.forEach.call(document.querySelectorAll(".tabs [data-view]"), function (b) {
       b.addEventListener("click", function () { setView(b.getAttribute("data-view")); });
     });
@@ -766,7 +1033,7 @@
     $("refresh").addEventListener("click", function () {
       if (state.loading) return;
       refreshLive().then(function () {
-        if (state.view === "season" && state.season) return loadSeason(state.season, true).then(computeSeason);
+        if (state.view !== "week" && state.season) return loadSeason(state.season, true).then(computeSeason);
       }).then(scheduleRefresh);
     });
     $("find").addEventListener("input", function () { state.filter = this.value; renderStandings(); });

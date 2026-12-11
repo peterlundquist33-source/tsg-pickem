@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0e1117">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
@@ -22,6 +22,7 @@
       <div class="tabs" role="tablist" aria-label="View">
         <button role="tab" id="tab-week" data-view="week" aria-selected="true" aria-controls="view-week">Week</button>
         <button role="tab" id="tab-season" data-view="season" aria-selected="false" aria-controls="view-season">Season</button>
+        <button role="tab" id="tab-stats" data-view="stats" aria-selected="false" aria-controls="view-stats">Stats</button>
       </div>
       <label class="dim week-ctl" for="week" style="font-size:.75rem">Week</label>
       <select id="week" class="week-ctl" aria-label="Week"></select>
@@ -124,6 +125,29 @@
   </section>
   </div>
 
+  <div id="view-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
+  <section id="stats-section">
+    <div class="section-head">
+      <h2>The Crew — Stats</h2>
+      <span class="sub" id="stats-sub"></span>
+    </div>
+    <div class="who" id="stats-who" role="tablist" aria-label="Crew member"></div>
+    <div class="card arch" id="stats-arch"></div>
+    <div class="stat-grid" id="stats-body"></div>
+  </section>
+
+  <section id="stats-board-section">
+    <div class="section-head">
+      <h3>The whole Crew, side by side</h3>
+      <span class="sub" id="stats-board-sub"></span>
+    </div>
+    <p class="note">Every archetype on this page is awarded from one of these columns — the one where that person is furthest outside the rest of the Crew. Tap a column header to sort.</p>
+    <div class="card table-wrap">
+      <table class="standings board" id="stats-board"></table>
+    </div>
+  </section>
+  </div>
+
   <div class="notes" id="notes">
     <p>Scores from ESPN, refreshed automatically during games. Picks from the workbook Mike emails after Thursday lockdown. Confused by a number? <a href="#" id="help-link">How does this work</a> · <a href="https://github.com/peterlundquist33-source/tsg-pickem">Source</a>.</p>
   </div>
@@ -176,6 +200,19 @@
     <p>Season rank is by total points; ties break on top-8 finishes, then best week. The Crew strip shows each person's points and finish every week — <span class="k gold">gold</span> means a top-8 week, dashed means the week is still being played.</p>
     <p><b>Last %</b> — the chance you finish the season in last place (in the Crew's "Race to last", last among the eight of us; in the standings, last in the whole pool). The page plays the rest of the season out 3,000 times: the week in progress game by game from ESPN's win probabilities, and every future week through week 18 by handing each person a random score pulled from everything anybody has scored in a finished week so far. That treats everyone as equally skilled, which is the honest call with a couple of weeks of data — it'll sharpen as the season goes. Ties for last split the blame.</p>
 
+    <h3>Stats</h3>
+    <p>The <b>Stats</b> tab is the Crew only — pick one of the eight and you get their season broken down, plus an <b>archetype</b>: a nickname for how they play. Every archetype is earned, not handed out. The page measures each of us on a dozen things (how much chalk we take, lock accuracy, Monday-night guesses, home-team lean, best-to-worst swing, and so on), works out who is furthest outside the rest of the Crew on each one, and awards the most extreme true claim first. The number behind your label is printed right under it, and the table at the bottom shows every column it came from.</p>
+    <ul>
+      <li><b>Record / hit rate</b> — how many of your finished picks won, next to the whole pool's rate so you can see if you're actually good or the week was easy.</li>
+      <li><b>Pool share</b> — the average share of the pool that was on the same side as you. Low means you go your own way; high means you ride the chalk.</li>
+      <li><b>Locks / throwaways</b> — your top-confidence pick each week, and your 1-pointer. A big gap between them means your confidence ranking is doing its job.</li>
+      <li><b>Upset picks</b> — picks where 40% or less of the pool was on your side (the ⚡ in the Crew grid), and how often they came in.</li>
+      <li><b>Best / worst week</b> — finished weeks only. The week in progress is a couple of points by definition, so it's left out of the comparison.</li>
+      <li><b>Streak</b> — consecutive hits or misses in kickoff order, across weeks, ending at the last game that finished.</li>
+      <li><b>Teams</b> — who you lean on, your record with them, and any team you've never lost a pick on.</li>
+    </ul>
+    <p>It all recomputes from the same files as the other tabs, so it moves as the season goes — labels included. A tie counts as a miss everywhere, same as the scoring.</p>
+
     <h3>What "Top 8 %" actually means</h3>
     <p>The page plays out the rest of the week 5,000 times. For each unfinished game it uses ESPN's win probability (the live in-game number once a game starts; the betting line before kickoff) to decide who wins, then re-scores everyone and checks who lands in the top 8. Your percentage is how often you made it. So 40% means "in 2,000 of 5,000 pretend weekends, you got paid." Before Sunday it's mostly about how much chalk you took; by Sunday night it's mostly math on the games left. When all games are final it's simply 100% or 0%.</p>
 
@@ -191,8 +228,8 @@
   </div>
 </dialog>
 
-<script src="js/pool.js?v=3"></script>
+<script src="js/pool.js?v=4"></script>
 <script src="js/espn.js?v=1"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>
