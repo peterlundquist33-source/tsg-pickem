@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 15,
- "fetched_at": "2026-12-21T14:54:48Z",
+ "fetched_at": "2026-12-21T22:29:44Z",
  "source": "cdn.espn.com/core/nfl/scoreboard",
  "tiebreaker_espn_id": "401873139",
  "games": [
@@ -369,14 +369,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.8248,
+   "home_win_prob": 0.8275,
    "prob_source": "moneyline",
    "odds": {
     "details": "KC -10.5",
     "spread_home": -10.5,
-    "over_under": 37.5,
-    "moneyline_home": "-610",
-    "moneyline_away": "+448",
+    "over_under": 36.5,
+    "moneyline_home": "-620",
+    "moneyline_away": "+457",
     "provider": "DraftKings"
    }
   }
