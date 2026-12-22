@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 15,
- "fetched_at": "2026-12-22T03:49:12Z",
+ "fetched_at": "2026-12-22T05:43:00Z",
  "source": "cdn.espn.com/core/nfl/scoreboard",
  "tiebreaker_espn_id": "401873139",
  "games": [
@@ -360,17 +360,17 @@
    "home_name": "Kansas City Chiefs",
    "kickoff": "2026-12-22T01:15Z",
    "neutral_site": false,
-   "status": "in",
-   "completed": false,
-   "detail": "8:14 - 4th Quarter",
-   "short_detail": "8:14 - 4th",
+   "status": "post",
+   "completed": true,
+   "detail": "Final",
+   "short_detail": "Final",
    "period": 4,
-   "clock": "8:14",
-   "away_score": 13,
+   "clock": "0:00",
+   "away_score": 23,
    "home_score": 20,
-   "winner": null,
-   "home_win_prob": 0.9241,
-   "prob_source": "live",
+   "winner": "NE",
+   "home_win_prob": null,
+   "prob_source": null,
    "odds": null
   }
  ]
