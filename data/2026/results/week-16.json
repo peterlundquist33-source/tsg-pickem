@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 16,
- "fetched_at": "2026-12-25T02:24:04Z",
+ "fetched_at": "2026-12-25T03:37:40Z",
  "source": "cdn.espn.com/core/nfl/scoreboard",
  "tiebreaker_espn_id": "401873155",
  "games": [
@@ -17,14 +17,14 @@
    "neutral_site": false,
    "status": "in",
    "completed": false,
-   "detail": "3:03 - 2nd Quarter",
-   "short_detail": "3:03 - 2nd",
-   "period": 2,
-   "clock": "3:03",
-   "away_score": 7,
-   "home_score": 7,
+   "detail": "14:12 - 4th Quarter",
+   "short_detail": "14:12 - 4th",
+   "period": 4,
+   "clock": "14:12",
+   "away_score": 10,
+   "home_score": 10,
    "winner": null,
-   "home_win_prob": 0.3031,
+   "home_win_prob": 0.4333,
    "prob_source": "live",
    "odds": null
   },
@@ -137,14 +137,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.2322,
+   "home_win_prob": 0.2327,
    "prob_source": "moneyline",
    "odds": {
     "details": "CIN -7.5",
     "spread_home": 7.5,
     "over_under": 53.5,
-    "moneyline_home": "+314",
-    "moneyline_away": "-397",
+    "moneyline_home": "+313",
+    "moneyline_away": "-396",
     "provider": "DraftKings"
    }
   },
@@ -167,13 +167,13 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.7368,
+   "home_win_prob": 0.7366,
    "prob_source": "moneyline",
    "odds": {
     "details": "MIN -7",
     "spread_home": -7,
     "over_under": 42.5,
-    "moneyline_home": "-329",
+    "moneyline_home": "-328",
     "moneyline_away": "+265",
     "provider": "DraftKings"
    }
@@ -437,13 +437,13 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.3548,
+   "home_win_prob": 0.3556,
    "prob_source": "moneyline",
    "odds": {
     "details": "JAX -3.5",
     "spread_home": 3.5,
     "over_under": 54.5,
-    "moneyline_home": "+171",
+    "moneyline_home": "+170",
     "moneyline_away": "-204",
     "provider": "DraftKings"
    }
