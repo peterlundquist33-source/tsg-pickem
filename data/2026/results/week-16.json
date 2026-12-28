@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 16,
- "fetched_at": "2026-12-28T02:17:53Z",
+ "fetched_at": "2026-12-28T04:41:30Z",
  "source": "cdn.espn.com/core/nfl/scoreboard",
  "tiebreaker_espn_id": "401873155",
  "games": [
@@ -337,17 +337,17 @@
    "home_name": "Dallas Cowboys",
    "kickoff": "2026-12-28T01:20Z",
    "neutral_site": false,
-   "status": "in",
-   "completed": false,
-   "detail": "0:44 - 1st Quarter",
-   "short_detail": "0:44 - 1st",
-   "period": 1,
-   "clock": "0:44",
-   "away_score": 14,
-   "home_score": 3,
-   "winner": null,
-   "home_win_prob": 0.1285,
-   "prob_source": "live",
+   "status": "post",
+   "completed": true,
+   "detail": "Final",
+   "short_detail": "Final",
+   "period": 4,
+   "clock": "0:00",
+   "away_score": 30,
+   "home_score": 24,
+   "winner": "JAX",
+   "home_win_prob": null,
+   "prob_source": null,
    "odds": null
   },
   {
@@ -369,14 +369,14 @@
    "away_score": 0,
    "home_score": 0,
    "winner": null,
-   "home_win_prob": 0.7155,
+   "home_win_prob": 0.7338,
    "prob_source": "moneyline",
    "odds": {
-    "details": "DET -6",
-    "spread_home": -6,
+    "details": "DET -6.5",
+    "spread_home": -6.5,
     "over_under": 50.5,
-    "moneyline_home": "-291",
-    "moneyline_away": "+238",
+    "moneyline_home": "-323",
+    "moneyline_away": "+261",
     "provider": "DraftKings"
    }
   }
